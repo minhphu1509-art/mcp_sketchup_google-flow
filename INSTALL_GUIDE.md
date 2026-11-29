@@ -2,6 +2,8 @@
 
 Tài liệu này hướng dẫn từng bước để người dùng mới tải mã nguồn từ GitHub về máy tính khác, cài đặt **SketchUp Ruby Extension**, kết nối **Google Flow** và khai báo **MCP Server** vào AI Client (Antigravity, Claude Desktop, Cursor...).
 
+![Sơ đồ hướng dẫn cài đặt SketchUp x Google Flow MCP](docs/install-guide-diagram.png)
+
 ---
 
 ## Bước 1: Chuẩn bị môi trường trên máy mới

@@ -4,6 +4,8 @@ Standalone Unified MCP Server kết nối **SketchUp Desktop (2021–2026)** (qu
 
 > **Người dùng mới cài trên máy khác?** Xem hướng dẫn từng bước tại **[INSTALL_GUIDE.md](INSTALL_GUIDE.md)**.
 
+![Sơ đồ hướng dẫn cài đặt SketchUp x Google Flow MCP](docs/install-guide-diagram.png)
+
 ## 1. Cài đặt nhanh 1-Click (Windows)
 
 Nhấp đúp vào file **`setup-windows.bat`** trong thư mục dự án, hoặc chạy qua terminal:
