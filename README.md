@@ -1,0 +1,75 @@
+# SketchUp × Google Flow Render MCP (`sketchup-flow-render-mcp`)
+
+Standalone Unified MCP Server kết nối **SketchUp Desktop (2021–2026)** (qua Ruby Extension `.rbz`) với **Google Flow** (qua Chrome CDP / Playwright) để render phối cảnh kiến trúc và nội thất đồng bộ đa góc nhìn.
+
+> **Người dùng mới cài trên máy khác?** Xem hướng dẫn từng bước tại **[INSTALL_GUIDE.md](INSTALL_GUIDE.md)**.
+
+## 1. Cài đặt nhanh 1-Click (Windows)
+
+Nhấp đúp vào file **`setup-windows.bat`** trong thư mục dự án, hoặc chạy qua terminal:
+
+```powershell
+npm install
+npm run build
+npm run pack:rbz
+npm run setup
+npm test
+```
+
+Lệnh `npm run setup` tự động thực hiện:
+- Cài đặt trực tiếp `su_flow_bridge` (đã gồm lệnh tự xoay camera `set_camera`) vào tất cả thư mục Plugins SketchUp 2021–2026 tìm thấy trên máy (`%APPDATA%\SketchUp\SketchUp 20xx\SketchUp\Plugins`).
+- Đóng gói sẵn file dự phòng `dist/su_flow_bridge.rbz` (nếu cần cài thủ công qua *Extensions → Extension Manager → Install Extension*).
+- Tạo sẵn file cấu hình `dist/mcp-client-config.json` với đường dẫn tuyệt đối trên máy của bạn để dán vào Antigravity / Claude Desktop / Cursor.
+
+## 2. Kết nối Google Flow (Chrome CDP)
+
+Nhấp đúp **`start-chrome-flow.bat`** (hoặc chạy lệnh bên dưới), đăng nhập tài khoản Google 1 lần trên cửa sổ Chrome đó:
+
+```powershell
+& "C:\Program Files\Google\Chrome\Application\chrome.exe" --remote-debugging-port=9222 --user-data-dir="D:\MCP_SKETCHUP_GGFLOW\.chrome-profile" "https://flow.google.com"
+```
+
+## 3. Khai báo vào MCP Client (Antigravity / Claude Desktop / Cursor)
+
+Copy nội dung từ file `dist/mcp-client-config.json` (tự sinh sau khi chạy `npm run setup`), ví dụ:
+
+```json
+{
+  "mcpServers": {
+    "sketchup-flow-render": {
+      "command": "node",
+      "args": ["D:/MCP_SKETCHUP_GGFLOW/dist/index.js"],
+      "env": {
+        "SKETCHUP_HOST": "127.0.0.1",
+        "SKETCHUP_PORT": "9876",
+        "FLOW_CDP_URL": "http://127.0.0.1:9222",
+        "FLOW_URL": "https://flow.google.com",
+        "RENDER_OUTPUT_DIR": "D:/MCP_SKETCHUP_GGFLOW/renders",
+        "DEFAULT_MAX_CREDITS": "25"
+      }
+    }
+  }
+}
+```
+
+## 4. Danh sách 10 MCP Tools
+
+| Tool | Chức năng |
+| :--- | :--- |
+| `su_flow_status` | Kiểm tra đồng thời kết nối SketchUp (`.skp`, số Scene) và Google Flow (`READY` / `AUTH_REQUIRED`). |
+| `su_inspect_scene` | Đọc danh sách Scene, thông số Camera (FOV/eye/target), vật liệu và kích thước bounding box (m). |
+| `su_set_camera` | Điều khiển xoay góc máy 3D trong SketchUp theo `eye`, `target`, `up`, `fov`. |
+| `su_capture_viewport` | Chụp Viewport SketchUp (`standard`, `clay`, `hidden_line`) tới 4K PNG. |
+| `su_flow_list_presets` | Liệt kê 12 preset phong cách nội/ngoại thất, 6 preset ánh sáng và 5 preset camera video. |
+| `su_flow_render_still` | Render ảnh phối cảnh 1-click và cập nhật `compare.html`. |
+| `su_flow_batch_scenes` | Batch render các Scene tabs có sẵn trong SketchUp. |
+| `su_flow_render_multiview` | **Render đồng bộ đa góc nhìn (Dual-Reference)**: Tự xoay 4 góc chuẩn (`Chính diện`, `3/4 Trái`, `3/4 Phải`, `Flycam` + tùy chọn `Top-Down 1:1`), Scene tabs hoặc **ảnh thô đa góc do người dùng cung cấp**; khóa Master Hero + `site_context_map` chống lật bối cảnh và ép vật liệu mới sạch sẽ. |
+| `su_flow_render_video` | Render video diễn họa từ 2 góc camera/ảnh với cơ chế chặn vượt `max_credits`. |
+| `su_flow_job_status` | Theo dõi tiến độ hoặc danh sách job render. |
+
+## 5. Client Review Portal (`compare.html`)
+
+Mỗi dự án trong `renders/<project>/compare.html` tự động sinh giao diện nghiệm thu gồm:
+- **Before / After Slider**: Kéo thanh trượt so sánh ảnh gốc SketchUp/thô với ảnh render Google Flow.
+- **Multi-View Sync Grid**: Xem tất cả các góc render cạnh nhau để kiểm tra đồng bộ vật liệu và bối cảnh Trái/Phải.
+- **Lightbox Zoom & Print/PDF**: Phóng to chi tiết và xuất báo cáo nghiệm thu cho khách hàng.
