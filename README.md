@@ -89,3 +89,10 @@ Mỗi dự án trong `renders/<project>/compare.html` tự động sinh giao di�
 - **Before / After Slider**: Kéo thanh trượt so sánh ảnh gốc SketchUp/thô với ảnh render Google Flow.
 - **Multi-View Sync Grid**: Xem tất cả các góc render cạnh nhau để kiểm tra đồng bộ vật liệu và bối cảnh Trái/Phải.
 - **Lightbox Zoom & Print/PDF**: Phóng to chi tiết và xuất báo cáo nghiệm thu cho khách hàng.
+
+## 6. Agent Skills đi kèm (`skills/`)
+
+| Skill | Đường dẫn | Chức năng |
+| :--- | :--- | :--- |
+| `sketchup-flow-multiview-render` | `skills/sketchup-flow-multiview-render/SKILL.md` | Render đồng bộ đa góc nhìn (Dual-Reference) từ SketchUp trực tiếp hoặc ảnh thô đa góc, khóa Master Hero & chống lật bối cảnh Trái/Phải. |
+| `sketchup-flow-urban-site-composite` | `skills/sketchup-flow-urban-site-composite/SKILL.md` | Ghép công trình vào ảnh hiện trạng tuân thủ nguyên lý thiết kế quy hoạch đô thị, lộ giới & vỉa hè (chỉ giới đường đỏ/xây dựng), quy hoạch giao thông và bám sát tỷ lệ hình khối các công trình lân cận. |
