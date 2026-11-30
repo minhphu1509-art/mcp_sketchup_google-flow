@@ -96,3 +96,4 @@ Mỗi dự án trong `renders/<project>/compare.html` tự động sinh giao di�
 | :--- | :--- | :--- |
 | `sketchup-flow-multiview-render` | `skills/sketchup-flow-multiview-render/SKILL.md` | Render đồng bộ đa góc nhìn (Dual-Reference) từ SketchUp trực tiếp hoặc ảnh thô đa góc, khóa Master Hero & chống lật bối cảnh Trái/Phải. |
 | `sketchup-flow-urban-site-composite` | `skills/sketchup-flow-urban-site-composite/SKILL.md` | Ghép công trình vào ảnh hiện trạng tuân thủ nguyên lý thiết kế quy hoạch đô thị, lộ giới & vỉa hè (chỉ giới đường đỏ/xây dựng), quy hoạch giao thông và bám sát tỷ lệ hình khối các công trình lân cận. |
+| `sketchup-expert-3d-modeling` | `skills/sketchup-expert-3d-modeling/SKILL.md` | Dựng hình 3D SketchUp chuẩn chuyên gia (MCP + Ruby API): 100% Group/Component chuẩn Outliner, kích thước cấu tạo kiến trúc thực tế, hình học khối đặc chống lật mặt/Z-fighting, cửa kính lùi hốc, vật liệu chuẩn render và kiểm định trực quan đa góc. |
