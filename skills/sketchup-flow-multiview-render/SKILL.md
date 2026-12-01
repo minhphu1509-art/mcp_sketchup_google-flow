@@ -35,6 +35,13 @@ Use when the user directly provides **2 or more raw/clay/SketchUp-export images*
 
 ## Non-Negotiable Quality & Consistency Rules
 
+### 0. Image-First Workflow & Auto-Switch Image/Video Mode (MANDATORY)
+- **Strict Image-First Gate**: ALWAYS render and get user approval on **still architectural perspective images** FIRST. NEVER trigger Video generation unless the user explicitly approves the still renders and requests video generation.
+- **Auto-Switch Google Flow Mode (`Image` vs `Video`)**: Before EVERY generation on Google Flow, explicitly inspect and switch the Flow composer/settings mode to match the requested task type:
+  - For **still image rendering** (`su_flow_render_still`, `su_flow_render_multiview`, perspective approval): MUST ensure Google Flow is set to **`Image`** mode (e.g., Nano Banana / Imagen / Create Image tab, NOT Video / Veo / Frames-to-Video).
+  - For **video rendering** (`su_flow_render_video`, ONLY after still approval): MUST explicitly switch Google Flow to **`Video`** mode (Veo / Frames to Video) and restore back to **`Image`** mode when returning to still renders.
+  - Always verify the active mode indicator in Google Flow before clicking `Start generation` so an image task never accidentally consumes video credits or generates video.
+
 ### 1. Brand-New Clean Construction Materials (`BRAND_NEW_CLEAN_MATERIALS`)
 Every render MUST depict a **newly completed, freshly handed-over building**:
 - Crisp, spotless finishes faithful to the raw reference (e.g., textured ochre limewash, clean grooved architectural concrete, matte olive powder-coated steel, clear reflective glass, clean stone/granite steps, lush healthy greenery, clean modern sidewalk).

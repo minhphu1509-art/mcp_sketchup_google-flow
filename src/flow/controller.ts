@@ -114,6 +114,8 @@ export class FlowController implements IFlowController {
     fs.mkdirSync(submission.outputDir, { recursive: true });
 
     await this.clickFirstVisible(page, FLOW_SELECTORS.modeVideoButton);
+    await this.configureVideoSettings(page, submission.aspectRatio);
+    await this.clearPromptIngredients(page);
     const frames = submission.lastFramePath
       ? [submission.firstFramePath, submission.lastFramePath]
       : [submission.firstFramePath];
@@ -179,17 +181,60 @@ export class FlowController implements IFlowController {
     }
   }
 
+  private async openSettingsTrigger(page: Page): Promise<boolean> {
+    await this.dismissOverlay(page);
+    const candidates = [
+      'button[aria-label="Settings trigger"]',
+      'button:has-text("Nano Banana")',
+      'button:has-text("Veo")',
+      'button:has-text("Video ·")',
+      'button:has-text("x1")',
+    ];
+    for (const sel of candidates) {
+      const trigger = page.locator(sel).first();
+      if (await trigger.isVisible().catch(() => false)) {
+        await trigger.click();
+        await page.waitForTimeout(400);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private async selectOverlayMode(page: Page, mode: 'Image' | 'Video'): Promise<void> {
+    const modeSelectors =
+      mode === 'Image'
+        ? [
+            '.cdk-overlay-container [role="tab"]:has-text("Image")',
+            '.cdk-overlay-container [role="radio"]:has-text("Image")',
+            '.cdk-overlay-container button:has-text("Image")',
+            '.cdk-overlay-container button:has-text("Hình ảnh")',
+          ]
+        : [
+            '.cdk-overlay-container [role="tab"]:has-text("Video")',
+            '.cdk-overlay-container [role="radio"]:has-text("Video")',
+            '.cdk-overlay-container button:has-text("Video")',
+          ];
+
+    for (const sel of modeSelectors) {
+      const btn = page.locator(sel).first();
+      if (await btn.isVisible().catch(() => false)) {
+        await btn.click();
+        await page.waitForTimeout(350);
+        return;
+      }
+    }
+  }
+
   private async configureImageSettings(
     page: Page,
     aspectRatio: AspectRatio,
     downloadQuality: DownloadQuality,
   ): Promise<void> {
-    await this.dismissOverlay(page);
-    const trigger = page.locator('button[aria-label="Settings trigger"]').first();
-    if (!(await trigger.isVisible().catch(() => false))) return;
+    if (!(await this.openSettingsTrigger(page))) return;
 
-    await trigger.click();
-    await page.waitForTimeout(400);
+    // Auto-switch Google Flow composer mode to Image before setting ratio/quality
+    await this.selectOverlayMode(page, 'Image');
 
     const ratioBtn = page
       .locator(
@@ -209,6 +254,25 @@ export class FlowController implements IFlowController {
         await highBtn.click();
         await page.waitForTimeout(250);
       }
+    }
+
+    await this.dismissOverlay(page);
+  }
+
+  private async configureVideoSettings(page: Page, aspectRatio: AspectRatio): Promise<void> {
+    if (!(await this.openSettingsTrigger(page))) return;
+
+    // Auto-switch Google Flow composer mode to Video
+    await this.selectOverlayMode(page, 'Video');
+
+    const ratioBtn = page
+      .locator(
+        `.cdk-overlay-container [role="radio"]:has-text("${aspectRatio}"), .cdk-overlay-container button:has-text("${aspectRatio}")`,
+      )
+      .first();
+    if (await ratioBtn.isVisible().catch(() => false)) {
+      await ratioBtn.click();
+      await page.waitForTimeout(250);
     }
 
     await this.dismissOverlay(page);
@@ -382,13 +446,13 @@ export class FlowController implements IFlowController {
     await page.waitForTimeout(8000);
 
     while (Date.now() < deadline) {
-      // 1. Detect newly generated high-res image in Flow's media grid
+      // 1. Detect newly generated high-res image in Flow's media grid (skip small 512px upload thumbnails)
       const newSrc = await page.evaluate((known: string[]) => {
         const knownSet = new Set(known);
         const imgs = Array.from(document.querySelectorAll('img')).filter(
           (img) =>
             img.complete &&
-            img.naturalWidth >= 512 &&
+            Math.max(img.naturalWidth, img.naturalHeight) >= 700 &&
             img.src &&
             img.src.includes('flow.google.com/asb/') &&
             !knownSet.has(img.src),
